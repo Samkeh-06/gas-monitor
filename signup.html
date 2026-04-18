@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sign Up</title>
+    <link rel="stylesheet" href="signup.css">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+
+        <h2>Create Account</h2>
+
+        <div class="input-box">
+            <i class="fa fa-user"></i>
+            <input type="text" id="username" placeholder="Username">
+        </div>
+
+        <div class="input-box">
+            <i class="fa fa-lock"></i>
+            <input type="password" id="password" placeholder="Password">
+        </div>
+        
+        <div class="input-box">
+            <i class="fa fa-lock"></i>
+            <input type="password" id="password" placeholder="Confirm password">
+        </div>
+
+        <div class="input-box" id="apartmentBox">
+           <i class="fa fa-building"></i>
+           <input type="text" id="apartment" placeholder="Apartment Number">
+       </div>
+
+        <div class="input-box">
+            <i class="fa fa-user-shield"></i>
+            <select id="role">
+                <option value="resident">Resident</option>
+                <option value="admin">Admin</option>
+            </select>
+        </div>
+
+        <button onclick="signup()">Sign Up</button>
+
+        <p id="message"></p>
+
+        <p>Already have an account? 
+            <a href="login.html">Login here</a>
+        </p>
+
+    </div>
+</div>
+
+<script src="signup.js"></script>
+
+
+
+</body>
+</html>

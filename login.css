@@ -1,0 +1,134 @@
+/* login.css */
+
+/* Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Background */
+body {
+    background: linear-gradient(135deg, #6a11cb, #2575fc);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #333;
+}
+#main-container{
+    display: column;
+    background-color:#fff;
+    width: 100%;
+    max-width: 400px;
+    padding: 20px;
+    border-radius: 8px;
+
+}
+#account{
+    margin-top: 15px;
+    font-size: 14px;
+    color: #555;
+}
+
+/* Card container */
+h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #fff;
+    font-weight: 600;
+}
+
+/* Input box styling */
+.input-box {
+    display: flex;
+    align-items: center;
+    background: #fff;
+    border-radius: 8px;
+    padding: 10px;
+    margin: 15px auto;
+    width: 100%;
+    max-width: 350px;
+    border: 1px solid #ddd;
+    transition: border-color 0.3s ease;
+}
+
+.input-box:hover {
+    border-color: #2575fc;
+}
+
+.input-box i {
+    color: #2575fc;
+    margin-right: 10px;
+    font-size: 16px;
+}
+
+.input-box input,
+.input-box select {
+    border: none;
+    outline: none;
+    flex: 1;
+    font-size: 14px;
+    color: #333;
+}
+
+/* Eye icon for password toggle */
+/*.eye-icon {
+    cursor: pointer;
+    color: #888;
+    transition: color 0.3s ease;
+}*/
+
+/*.eye-icon:hover {
+    color: #2575fc;
+}*/
+#account a{
+    text-decoration: none;
+    color:#2575fc;
+}
+/* Button styling */
+button {
+    display: block;
+    width: 100%;
+    max-width: 350px;
+    margin: 20px auto;
+    padding: 12px;
+    background: #2575fc;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+button:hover {
+    background: #1a5edb;
+}
+
+/* Links and message */
+p {
+    text-align: center;
+    margin-top: 15px;
+    font-size: 14px;
+    color: #fff;
+}
+
+a {
+    color: #ffdd57;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+#message {
+    margin-top: 15px;
+    text-align: center;
+    font-size: 14px;
+    color: #e74c3c;
+}

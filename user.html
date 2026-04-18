@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resident Dashboard</title>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            margin: 0;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 220px;
+            background-color: #1e1e2f;
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .sidebar h2 {
+            margin-bottom: 30px;
+        }
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+        }
+        .sidebar ul li {
+            padding: 10px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+        .sidebar ul li:hover {
+            background-color: #34344f;
+        }
+
+        /* Main content */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+        }
+        .section {
+            display: none;
+        }
+        .section.active {
+            display: block;
+        }
+
+        /* Cards */
+        .apartment-card, .cylinder-card {
+            border: 1px solid #ccc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        .status.normal { color: green; font-weight: bold; }
+        .status.warning { color: orange; font-weight: bold; }
+        .status.critical { color: red; font-weight: bold; }
+
+        /* Charts */
+        .chart-container {
+            margin-bottom: 20px;
+        }
+        canvas {
+            max-width: 100%;
+            height: 250px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>Resident Panel</h2>
+        <ul>
+            <li onclick="showSection('overview')"><i class="fa fa-home"></i> Overview</li>
+            <li onclick="showSection('cylinders')"><i class="fa fa-gas-pump"></i> Cylinders</li>
+            <li onclick="showSection('alerts')"><i class="fa fa-bell"></i> Alerts</li>
+        </ul>
+    </div>
+
+    <!-- Main content -->
+    <div class="main-content">
+
+        <!-- Overview -->
+        <div id="overview" class="section active">
+            <h2>Apartment Overview</h2>
+            <div id="apartmentCard" class="apartment-card"></div>
+
+            <h3>Trends</h3>
+            <div class="chart-container">
+                <canvas id="gasChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <canvas id="tempChart"></canvas>
+            </div>
+
+            <h3>Safety Suggestions</h3>
+            <ul id="safetyList"></ul>
+        </div>
+
+        <!-- Cylinders -->
+        <div id="cylinders" class="section">
+            <h2>Cylinders</h2>
+            <div id="cylinderList"></div>
+        </div>
+
+        <!-- Alerts -->
+        <div id="alerts" class="section">
+            <h2>Alerts</h2>
+            <ul id="alertsList"></ul>
+        </div>
+
+    </div>
+
+<script>
+    // -----------------------------
+    // Resident Info & Simulation Data
+    // -----------------------------
+    const currentResident = { username: "resident1", apartment: "A101" };
+
+    let apartments = [
+        {name: "A101", gas: 70, temp: 25},
+        {name: "A102", gas: 50, temp: 28}
+    ];
+
+    let cylinders = [
+        {apartment: "A101", name: "Kitchen", gas: 70, temp: 25, pressure: 40, valve: "Open"},
+        {apartment: "A101", name: "Backup", gas: 90, temp: 22, pressure: 30, valve: "Closed"},
+        {apartment: "A102", name: "Kitchen", gas: 50, temp: 28, pressure: 42, valve: "Open"}
+    ];
+
+    // -----------------------------
+    // Section Switching
+    // -----------------------------
+    function showSection(id){
+        document.querySelectorAll(".section").forEach(sec => sec.classList.remove("active"));
+        document.getElementById(id).classList.add("active");
+    }
+
+    // -----------------------------
+    // Apartment Overview
+    // -----------------------------
+    function loadApartmentOverview(){
+        let apartment = apartments.find(a => a.name === currentResident.apartment);
+        let container = document.getElementById("apartmentCard");
+
+        let status = "Normal";
+        if(apartment.temp > 35 || apartment.gas < 20) status = "Critical";
+        else if(apartment.temp > 30 || apartment.gas < 40) status = "Warning";
+
+        container.innerHTML = `
+            <h3>Apartment ${apartment.name}</h3>
+            <p>🔥 Gas: ${apartment.gas.toFixed(1)}%</p>
+            <p>🌡 Temp: ${apartment.temp.toFixed(1)}°C</p>
+            <p class="status ${status.toLowerCase()}">Status: ${status}</p>
+        `;
+    }
+
+    // -----------------------------
+    // Cylinders
+    // -----------------------------
+    function loadCylinders(){
+        let container = document.getElementById("cylinderList");
+        container.innerHTML = "";
+
+        cylinders.filter(c => c.apartment === currentResident.apartment).forEach(c => {
+            let status = "Normal";
+            if(c.temp > 35 || c.gas < 20 || c.pressure > 50) status = "Critical";
+            else if(c.temp > 30 || c.gas < 40 || c.pressure > 40) status = "Warning";
+
+            if(status !== "Normal") c.valve = "Closed"; else c.valve = "Open";
+
+            container.innerHTML += `
+                <div class="cylinder-card">
+                    <h3>${c.name}</h3>
+                    <p>🔥 Gas: ${c.gas.toFixed(1)}%</p>
+                    <p>🌡 Temp: ${c.temp.toFixed(1)}°C</p>
+                    <p>⚡ Pressure: ${c.pressure.toFixed(1)} psi</p>
+                    <p>🚪 Valve: ${c.valve}</p>
+                    <p class="status ${status.toLowerCase()}">Status: ${status}</p>
+                </div>
+            `;
+        });
+    }
+
+    // -----------------------------
+    // Alerts
+    // -----------------------------
+    function loadAlerts(){
+        let alerts = [];
+        cylinders.filter(c => c.apartment === currentResident.apartment).forEach(c => {
+            if(c.gas < 20) alerts.push(`⚠️ Low gas in ${c.name} (${c.gas.toFixed(1)}%)`);
+            if(c.temp > 35) alerts.push(`🔥 High temperature in ${c.name} (${c.temp.toFixed(1)}°C)`);
+            if(c.pressure > 50) alerts.push(`⚡ High pressure in ${c.name} (${c.pressure.toFixed(1)} psi)`);
+            if(c.valve === "Closed" && (c.gas < 40 || c.temp > 30)) alerts.push(`🚨 ${c.name} auto-shutdown`);
+        });
+
+        let list = document.getElementById("alertsList");
+        list.innerHTML = "";
+        if(alerts.length === 0) list.innerHTML = "<li>No alerts 🚀</li>";
+        else alerts.forEach(a => list.innerHTML += `<li>${a}</li>`);
+    }
+
+    // -----------------------------
+    // Safety Suggestions
+    // -----------------------------
+    function loadSafetySuggestions(){
+        let container = document.getElementById("safetyList");
+        container.innerHTML = "";
+
+        cylinders.filter(c => c.apartment === currentResident.apartment).forEach(c => {
+            let status = "Normal";
+            let message = "✅ All systems normal.";
+
+            if(c.temp > 35 || c.gas < 20 || c.pressure > 50){
+                status = "Critical";
+                message = `🔥 Critical: ${c.name} requires immediate attention. Stop using gas and contact admin.`;
+            } else if(c.temp > 30 || c.gas < 40 || c.pressure > 40){
+                status = "Warning";
+                message = `⚠ Warning: ${c.name} approaching unsafe levels. Avoid heavy gas use.`;
+            }
+
+            if(c.valve === "Closed" && status !== "Normal"){
+                message += " 🚨 Auto-shutdown activated.";
+            }
+
+            container.innerHTML += `<li class="${status.toLowerCase()}">${message}</li>`;
+        });
+    }
+
+    // -----------------------------
+    // Charts
+    // -----------------------------
+    let gasChart, tempChart;
+    function renderCharts(){
+        let apartment = apartments.find(a => a.name === currentResident.apartment);
+
+        if(gasChart) gasChart.destroy();
+        gasChart = new Chart(document.getElementById("gasChart"), {
+            type: 'bar',
+            data: { labels: ["Gas Level (%)"], datasets: [{ label: "Gas Level", data: [apartment.gas], backgroundColor: "blue" }] }
+        });
+
+        if(tempChart) tempChart.destroy();
+        tempChart = new Chart(document.getElementById("tempChart"), {
+            type: 'line',
+            data: { labels: ["Temperature (°C)"], datasets: [{ label: "Temperature", data: [apartment.temp], borderColor: "red", fill:false }] }
+        });
+    }
+
+    // -----------------------------
+    // Live Simulation & Updates
+    // -----------------------------
+    setInterval(() => {
+        // Simulate apartment changes
+        apartments.forEach(a => {
+            if(a.name === currentResident.apartment){
+                a.gas -= Math.random()*2;
+                a.temp += Math.random()*1 - 0.5;
+            }
+        });
+
+        cylinders.forEach(c => {
+            if(c.apartment === currentResident.apartment){
+                c.gas -= Math.random()*2;
+                c.temp += Math.random()*1 - 0.5;
+                c.pressure += Math.random()*0.5 - 0.25;
+            }
+        });
+
+        loadApartmentOverview();
+        loadCylinders();
+        loadAlerts();
+        loadSafetySuggestions();
+        renderCharts();
+    }, 3000);
+
+    // -----------------------------
+    // Initial load
+    // -----------------------------
+    loadApartmentOverview();
+    loadCylinders();
+    loadAlerts();
+    loadSafetySuggestions();
+    renderCharts();
+</script>
+
+</body>
+</html>
